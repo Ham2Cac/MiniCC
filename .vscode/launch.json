@@ -1,0 +1,11 @@
+{
+  "version": "0.2.0",
+  "configurations": [{
+    "name": "MiniCC | answer.c",
+    "type": "debugpy",
+    "request": "launch",
+    "module": "minicc",
+    "cwd": "${workspaceFolder}",
+    "args": ["examples/answer.c", "-o", "build/answer.s"]
+  }]
+}
