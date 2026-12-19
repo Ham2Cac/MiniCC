@@ -13,16 +13,16 @@ class Lexer:
         # 初始化列号
         self.column = 1
 
-    """查看指定偏移量处的字符，越界时返回空字符串，不移动游标。"""
     def peek(self, offset: int = 0) -> str:
+        """查看指定偏移量处的字符，越界时返回空字符串，不移动游标。"""
         # 计算需要访问的实际下标（pos + offset）
         index = self.pos + offset
         # 判断下标是否超过合法范围
         if index >= len(self.source) or index < 0:
             # 越界返回空字符串
             return ""
-        
-        # 合法返回对应字符串
+
+        # 合法返回对应字符
         return self.source[index]
 
     def advance(self) -> str:
@@ -41,7 +41,33 @@ class Lexer:
             self.column += 1
         # 返回刚刚消费的字符
         return ch
-    
+
     def skip_whitespace(self) -> None:
         while self.peek() in {" ", "\t", "\n", "\r", "\v", "\f"}:
             self.advance()
+
+    def read_identifier(self) -> Token:
+        """识别标识符和关键字。"""
+        start = self.pos
+        line = self.line
+        column = self.column
+
+        while (self.peek().isalnum() or self.peek() == "_") and self.peek().isascii():
+            self.advance()
+
+        text = self.source[start:self.pos]
+
+        return Token(KEYWORDS.get(text, TokenKind.IDENT), text, line, column)
+
+    def read_number(self) -> Token:
+        """识别整数常量"""
+        start = self.pos
+        line = self.line
+        column = self.column
+
+        while self.peek().isdigit() and self.peek().isascii():
+            self.advance()
+
+        text = self.source[start:self.pos]
+
+        return Token(TokenKind.INTEGER, text, line, column)
